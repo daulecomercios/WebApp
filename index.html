@@ -1,2 +1,1658 @@
-# WebApp
-Aplicación web de Daule Comercios
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Daule Comercios - Guía Comercial PWA</title>
+    
+    <!-- PWA Manifest y Meta Tags Android / iOS -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="49.png">
+    <link rel="apple-touch-icon" href="49.png">
+    <meta name="theme-color" content="#c026d3">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Daule Comercios">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        fuchsia: {
+                            50: '#fdf4ff',
+                            100: '#fae8ff',
+                            200: '#f5d0fe',
+                            300: '#f0abfc',
+                            400: '#e879f9',
+                            500: '#d946ef',
+                            600: '#c026d3',
+                            700: '#a21caf',
+                            800: '#86198f',
+                            900: '#701a75',
+                            950: '#4a044e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .page-view {
+            display: none;
+            animation: fadeIn 0.25s ease-out;
+        }
+        .page-view.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pb-safe {
+            padding-bottom: calc(5.8rem + env(safe-area-inset-bottom));
+        }
+        .bottom-nav-safe {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 antialiased selection:bg-fuchsia-200 selection:text-fuchsia-900">
+
+    <!-- Contenedor tipo App Móvil -->
+    <div id="app-shell" class="max-w-md mx-auto min-h-screen bg-gray-50 shadow-2xl relative overflow-x-hidden flex flex-col justify-between">
+        
+        <!-- Header Superior -->
+        <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-fuchsia-100 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-fuchsia-500/20 bg-white shrink-0 border border-gray-100 flex items-center justify-center">
+                    <img src="49.png" alt="Logo Daule Comercios" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <svg style="display:none;" viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0" y="0" width="50" height="50" fill="#82c341"/>
+                        <rect x="50" y="0" width="50" height="50" fill="#179c96"/>
+                        <rect x="0" y="50" width="50" height="50" fill="#e6007e"/>
+                        <rect x="50" y="50" width="50" height="50" fill="#f7a83b"/>
+                        <path d="M14 16 L20 13 Q25 16 30 13 L36 16 L39 24 L34 26 L33 22 L33 36 L17 36 L17 22 L16 26 L11 24 Z" fill="#fff"/>
+                        <circle cx="75" cy="26" r="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+                        <circle cx="75" cy="26" r="6" fill="none" stroke="#fff" stroke-width="1.5"/>
+                        <path d="M58 14 L58 23 M60 14 L60 23 M62 14 L62 23 M60 23 L60 37" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M89 14 C92 14 92 25 90 27 L90 37 L88 37 L88 14 Z" fill="#fff"/>
+                        <path d="M12 73 L25 61 L38 73 L35 73 L35 86 L28 86 L28 78 L22 78 L22 86 L15 86 L15 73 Z" fill="#fff"/>
+                        <path d="M61 73 L64 65 L86 65 L89 73 L91 74 L91 82 L88 82 L88 85 L84 85 L84 82 L66 82 L66 85 L62 85 L62 82 L59 82 L59 74 Z" fill="#fff"/>
+                        <path d="M66 67 L84 67 L86 72 L64 72 Z" fill="#f7a83b"/>
+                        <path d="M50 24 C37 24 28 33 28 45 C28 60 50 79 50 79 C50 79 72 60 72 45 C72 33 63 24 50 24 Z" fill="#e6007e" stroke="#fff" stroke-width="4"/>
+                        <circle cx="50" cy="44" r="8" fill="#fff"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base tracking-tight text-gray-900 leading-none">Daule <span class="text-fuchsia-600">Comercios</span></h1>
+                    <p class="text-[11px] text-gray-500 font-medium mt-0.5">Guía Comercial de Daule</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <!-- Botón Activar Notificaciones Push -->
+                <button id="btn-enable-notif" onclick="window.requestPushPermission()" title="Activar notificaciones" class="w-8 h-8 rounded-full bg-fuchsia-50 text-fuchsia-600 hover:bg-fuchsia-100 border border-fuchsia-200 flex items-center justify-center relative transition-colors">
+                    <i id="notif-bell-icon" class="fa-regular fa-bell text-sm"></i>
+                    <span id="notif-dot" class="hidden absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-rose-500"></span>
+                </button>
+
+                <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="db-status-text">En Línea</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- BANNER FLOTANTE DE INSTALACIÓN PWA (ANDROID E iOS) -->
+        <div id="pwa-install-banner" class="hidden mx-4 mt-3 bg-gradient-to-r from-fuchsia-900 via-fuchsia-800 to-pink-800 text-white p-3.5 rounded-2xl shadow-lg border border-fuchsia-500/30 relative">
+            <button onclick="document.getElementById('pwa-install-banner').classList.add('hidden')" class="absolute top-2 right-2.5 text-fuchsia-200 hover:text-white text-xs">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-white p-0.5 shrink-0 shadow overflow-hidden flex items-center justify-center">
+                    <img src="49.png" alt="App Icon" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <svg style="display:none;" viewBox="0 0 100 100" class="w-full h-full rounded-lg" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0" y="0" width="50" height="50" fill="#82c341"/>
+                        <rect x="50" y="0" width="50" height="50" fill="#179c96"/>
+                        <rect x="0" y="50" width="50" height="50" fill="#e6007e"/>
+                        <rect x="50" y="50" width="50" height="50" fill="#f7a83b"/>
+                        <path d="M14 16 L20 13 Q25 16 30 13 L36 16 L39 24 L34 26 L33 22 L33 36 L17 36 L17 22 L16 26 L11 24 Z" fill="#fff"/>
+                        <circle cx="75" cy="26" r="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+                        <circle cx="75" cy="26" r="6" fill="none" stroke="#fff" stroke-width="1.5"/>
+                        <path d="M58 14 L58 23 M60 14 L60 23 M62 14 L62 23 M60 23 L60 37" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M89 14 C92 14 92 25 90 27 L90 37 L88 37 L88 14 Z" fill="#fff"/>
+                        <path d="M12 73 L25 61 L38 73 L35 73 L35 86 L28 86 L28 78 L22 78 L22 86 L15 86 L15 73 Z" fill="#fff"/>
+                        <path d="M61 73 L64 65 L86 65 L89 73 L91 74 L91 82 L88 82 L88 85 L84 85 L84 82 L66 82 L66 85 L62 85 L62 82 L59 82 L59 74 Z" fill="#fff"/>
+                        <path d="M66 67 L84 67 L86 72 L64 72 Z" fill="#f7a83b"/>
+                        <path d="M50 24 C37 24 28 33 28 45 C28 60 50 79 50 79 C50 79 72 60 72 45 C72 33 63 24 50 24 Z" fill="#e6007e" stroke="#fff" stroke-width="4"/>
+                        <circle cx="50" cy="44" r="8" fill="#fff"/>
+                    </svg>
+                </div>
+                <div class="flex-1 min-w-0 pr-3">
+                    <h4 class="font-bold text-xs">Instala Daule Comercios App</h4>
+                    <p id="pwa-install-desc" class="text-[11px] text-fuchsia-100 leading-tight mt-0.5">Accede más rápido desde tu pantalla de inicio y recibe ofertas.</p>
+                </div>
+                <button id="pwa-install-action-btn" onclick="window.triggerPwaInstall()" class="shrink-0 bg-white text-fuchsia-800 font-extrabold text-xs px-3 py-2 rounded-xl shadow active:scale-95 transition-transform">
+                    Instalar
+                </button>
+            </div>
+            <!-- Guía visual exclusiva para iPhone / iPad (Safari) -->
+            <div id="ios-install-guide" class="hidden mt-2.5 pt-2.5 border-t border-white/15 text-[11px] text-fuchsia-100 flex items-center justify-between gap-2">
+                <span>1. Toca <strong class="text-white"><i class="fa-solid fa-arrow-up-from-bracket"></i> Compartir</strong> abajo</span>
+                <span>2. Elige <strong class="text-white"><i class="fa-regular fa-square-plus"></i> Agregar a inicio</strong></span>
+            </div>
+        </div>
+
+        <!-- ALERTA EN TIEMPO REAL DE NOTIFICACIÓN PUSH RECIBIDA -->
+        <div id="live-push-banner" class="hidden mx-4 mt-3 bg-white border-l-4 border-fuchsia-600 p-3.5 rounded-2xl shadow-xl flex items-start gap-3 animate-[fadeIn_0.3s_ease-out]">
+            <div class="w-9 h-9 rounded-xl bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-fuchsia-600">Aviso de Daule Comercios</span>
+                <h4 id="live-push-title" class="font-bold text-xs text-gray-900 mt-0.5"></h4>
+                <p id="live-push-body" class="text-[11px] text-gray-600 mt-0.5 leading-snug"></p>
+            </div>
+            <button onclick="document.getElementById('live-push-banner').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 text-xs">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Contenido Principal -->
+        <main class="flex-1 px-4 pt-4 pb-safe space-y-6">
+
+            <!-- ================= VISTA 1: INICIO / EXPLORAR ================= -->
+            <section id="view-home" class="page-view active space-y-6">
+                
+                <!-- Banner de Bienvenida -->
+                <div class="bg-gradient-to-br from-fuchsia-700 via-fuchsia-600 to-pink-600 rounded-3xl p-5 text-white shadow-lg shadow-fuchsia-600/25 relative overflow-hidden">
+                    <div class="relative z-10 space-y-2.5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-bold uppercase tracking-wider">
+                            <i class="fa-solid fa-location-dot"></i> Daule, Ecuador
+                        </span>
+                        <h2 class="font-extrabold text-xl leading-tight">Descubre los mejores negocios locales</h2>
+                        <p class="text-xs text-fuchsia-100 leading-relaxed max-w-xs">
+                            Explora comercios verificados, accede a promociones exclusivas y contacta directo por WhatsApp.
+                        </p>
+                        <div class="pt-1 flex items-center">
+                            <button type="button" onclick="switchTab('register')" class="px-4 py-2.5 rounded-xl bg-white text-fuchsia-700 font-extrabold text-xs shadow-sm hover:bg-fuchsia-50 transition-colors flex items-center gap-1.5">
+                                <span>+ Registrar mi negocio</span>
+                            </button>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-store text-[110px] text-white/10 absolute -right-4 -bottom-4 pointer-events-none"></i>
+                </div>
+
+                <!-- SECCIÓN INTERMEDIA 1: CARRUSEL DE ANUNCIOS DE COMERCIOS -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bullhorn text-fuchsia-600"></i> Anuncios Destacados
+                        </h3>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-fuchsia-600 bg-fuchsia-100 px-2 py-0.5 rounded-full">Patrocinado</span>
+                    </div>
+                    <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
+                        <!-- Anuncio 1 -->
+                        <a href="https://daulecomercios.com/kike">
+                        <div class="min-w-[270px] snap-start relative h-36 rounded-2xl overflow-hidden shadow-md group">
+                            <img src="https://daulecomercios.com/images/54.jpeg" alt="Restaurante" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3.5 flex flex-col justify-end text-white">
+                                <span class="text-[10px] font-bold bg-fuchsia-600 px-2 py-0.5 rounded-md w-fit mb-1">EXPLOSIÒN DE SABORES</span>
+                                <h4 class="font-bold text-sm leading-tight">Food Kike</h4>
+                                <p class="text-[11px] text-gray-200 line-clamp-1">Cofee Brunch & Fast Food</p>
+                            </div>
+                        </div></a>
+                        <!-- Anuncio 2 -->
+                        <a href="https://daulecomercios.com/florerialocuras">
+                        <div class="min-w-[270px] snap-start relative h-36 rounded-2xl overflow-hidden shadow-md group">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_rk3WSMaIBxNaCQf8WuenvmGTPovfqY3A7l7c_oKMUbuYEL1ITps4SSK_&s=10" alt="Salón" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3.5 flex flex-col justify-end text-white">
+                                <span class="text-[10px] font-bold bg-pink-600 px-2 py-0.5 rounded-md w-fit mb-1">DILO CON FLORES</span>
+                                <h4 class="font-bold text-sm leading-tight">Florerìa Locuras y Algo Màs...</h4>
+                                <p class="text-[11px] text-gray-200 line-clamp-1">Reserva tu cita online y recibe diagnóstico capilar gratis.</p>
+                            </div>
+                        </div></a>
+                        <!-- Anuncio 3 -->
+                        <a href="https://daulecomercios.com/lilita">
+                        <div class="min-w-[270px] snap-start relative h-36 rounded-2xl overflow-hidden shadow-md group">
+                            <img src="https://www.thegreensideofpink.com/wp-content/uploads/2023/06/copertina-makeup-.jpg" alt="Boutique" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3.5 flex flex-col justify-end text-white">
+                                <span class="text-[10px] font-bold bg-purple-600 px-2 py-0.5 rounded-md w-fit mb-1">TODO EN BELLEZA</span>
+                                <h4 class="font-bold text-sm leading-tight">Variedades Lilita</h4>
+                                <p class="text-[11px] text-gray-200 line-clamp-1">Nueva colección ya disponible.</p>
+                            </div>
+                        </div></a>
+                    </div>
+                </div>
+
+
+                <!-- SECCIÓN INTERMEDIA 2: CARRUSEL DE OFERTAS DE PRODUCTOS -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-tags text-pink-600"></i> Ofertas Relámpago
+                        </h3>
+                        <a href="ofertas.html" class="text-[11px] font-bold text-fuchsia-600 hover:underline flex items-center gap-1">Ver todas <i class="fa-solid fa-arrow-right text-[9px]"></i></a>
+                    </div>
+                    <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
+                        <!-- Oferta 1 -->
+                        <div class="min-w-[165px] max-w-[165px] snap-start bg-white rounded-2xl border border-fuchsia-100 overflow-hidden shadow-xs flex flex-col">
+                            <div class="relative h-24">
+                                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80" alt="Combo Burger" class="w-full h-full object-cover">
+                                <span class="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-lg shadow">-30%</span>
+                            </div>
+                            <div class="p-2.5 flex-1 flex flex-col justify-between">
+                                <div>
+                                    <p class="text-[10px] font-semibold text-fuchsia-600">Urban Burger</p>
+                                    <h4 class="font-bold text-xs text-gray-900 line-clamp-1">Combo Doble Bacon</h4>
+                                </div>
+                                <div class="mt-2 flex items-baseline gap-1.5">
+                                    <span class="font-extrabold text-sm text-gray-900">$6.99</span>
+                                    <span class="text-[10px] text-gray-400 line-through">$9.99</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Oferta 2 -->
+                        <div class="min-w-[165px] max-w-[165px] snap-start bg-white rounded-2xl border border-fuchsia-100 overflow-hidden shadow-xs flex flex-col">
+                            <div class="relative h-24">
+                                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80" alt="Audífonos" class="w-full h-full object-cover">
+                                <span class="absolute top-2 left-2 bg-fuchsia-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-lg shadow">2x1</span>
+                            </div>
+                            <div class="p-2.5 flex-1 flex flex-col justify-between">
+                                <div>
+                                    <p class="text-[10px] font-semibold text-fuchsia-600">TechZone</p>
+                                    <h4 class="font-bold text-xs text-gray-900 line-clamp-1">Audífonos Pro Wireless</h4>
+                                </div>
+                                <div class="mt-2 flex items-baseline gap-1.5">
+                                    <span class="font-extrabold text-sm text-gray-900">$24.50</span>
+                                    <span class="text-[10px] text-gray-400 line-through">$49.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Oferta 3 -->
+                        <div class="min-w-[165px] max-w-[165px] snap-start bg-white rounded-2xl border border-fuchsia-100 overflow-hidden shadow-xs flex flex-col">
+                            <div class="relative h-24">
+                                <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=400&q=80" alt="Masaje" class="w-full h-full object-cover">
+                                <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-lg shadow">-40%</span>
+                            </div>
+                            <div class="p-2.5 flex-1 flex flex-col justify-between">
+                                <div>
+                                    <p class="text-[10px] font-semibold text-fuchsia-600">ZenSpa</p>
+                                    <h4 class="font-bold text-xs text-gray-900 line-clamp-1">Masaje Relajante 60m</h4>
+                                </div>
+                                <div class="mt-2 flex items-baseline gap-1.5">
+                                    <span class="font-extrabold text-sm text-gray-900">$18.00</span>
+                                    <span class="text-[10px] text-gray-400 line-through">$30.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN INTERMEDIA 3: CARRUSEL DE NOTICIAS Y ACONTECIMIENTOS EN LA CIUDAD -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-newspaper text-fuchsia-600"></i> Noticias de la Ciudad
+                        </h3>
+                        <span class="text-[10px] font-bold text-fuchsia-700 bg-fuchsia-50 border border-fuchsia-200 px-2 py-0.5 rounded-full">Actualidad</span>
+                    </div>
+                    <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
+                        <!-- Noticia 1 -->
+                        <div class="min-w-[260px] max-w-[260px] snap-start bg-white p-3 rounded-2xl border border-gray-100 shadow-xs flex gap-3 items-center">
+                            <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=250&q=80" alt="Festival" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-bold text-fuchsia-600 uppercase">Evento • Sábado</span>
+                                <h4 class="font-bold text-xs text-gray-900 leading-snug line-clamp-2 mt-0.5">Gran Feria Gastronómica y Cultural en el Parque Central</h4>
+                                <p class="text-[10px] text-gray-400 mt-1"><i class="fa-regular fa-clock"></i> Entrada libre desde 10:00</p>
+                            </div>
+                        </div>
+                        <!-- Noticia 2 -->
+                        <div class="min-w-[260px] max-w-[260px] snap-start bg-white p-3 rounded-2xl border border-gray-100 shadow-xs flex gap-3 items-center">
+                            <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=250&q=80" alt="Emprendedores" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-bold text-pink-600 uppercase">Comercio Local</span>
+                                <h4 class="font-bold text-xs text-gray-900 leading-snug line-clamp-2 mt-0.5">Más de 120 emprendedores se suman a la ruta comercial nocturna</h4>
+                                <p class="text-[10px] text-gray-400 mt-1"><i class="fa-regular fa-calendar"></i> Este viernes</p>
+                            </div>
+                        </div>
+                        <!-- Noticia 3 -->
+                        <div class="min-w-[260px] max-w-[260px] snap-start bg-white p-3 rounded-2xl border border-gray-100 shadow-xs flex gap-3 items-center">
+                            <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=250&q=80" alt="Ciudad" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-bold text-purple-600 uppercase">Ciudad</span>
+                                <h4 class="font-bold text-xs text-gray-900 leading-snug line-clamp-2 mt-0.5">Inauguran nuevo boulevard peatonal en el centro histórico</h4>
+                                <p class="text-[10px] text-gray-400 mt-1"><i class="fa-solid fa-location-dot"></i> Zona Centro</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categorías Rápidas -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="font-bold text-sm text-gray-800">Categorías</h3>
+                        <button onclick="filterByCategory(null)" id="clear-filter-btn" class="hidden text-xs font-semibold text-fuchsia-600 hover:underline">Ver todas</button>
+                    </div>
+                    <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1" id="category-pills"></div>
+                </div>
+                <!-- Lista de Comercios Verificados (Últimos 4 + Mostrar más) -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-check text-fuchsia-600"></i> Comercios Verificados
+                        </h3>
+                        <span id="business-count" class="text-xs font-medium text-gray-500 bg-gray-200/70 px-2 py-0.5 rounded-full">0 activos</span>
+                    </div>
+                    
+                    <div id="businesses-list" class="space-y-4">
+                        <div class="flex flex-col items-center justify-center py-10 text-gray-400">
+                            <i class="fa-solid fa-circle-notch fa-spin text-3xl text-fuchsia-500 mb-2"></i>
+                            <p class="text-xs">Sincronizando directorio...</p>
+                        </div>
+                    </div>
+
+                    <!-- Botón Mostrar más / Mostrar menos -->
+                    <div id="show-more-container" class="pt-3 hidden">
+                        <button id="btn-toggle-businesses" onclick="window.toggleShowAllBusinesses()" class="w-full py-2.5 bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 border border-fuchsia-200 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs">
+                            <span>Mostrar más</span>
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VISTA 2: BUSCADOR (BOTÓN CENTRAL) ================= -->
+            <section id="view-search" class="page-view space-y-4">
+                <div class="bg-gradient-to-r from-fuchsia-600 to-pink-600 p-4 rounded-2xl text-white shadow-md">
+                    <h2 class="font-extrabold text-base mb-1">Buscador Inteligente</h2>
+                    <p class="text-xs text-fuchsia-100 mb-3">Encuentra tiendas, restaurantes, servicios o direcciones.</p>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-fuchsia-500 text-sm"></i>
+                        <input type="text" id="search-input" placeholder="Ej. Café, dentista, ropa, centro..." 
+                            class="w-full pl-10 pr-9 py-3 bg-white text-gray-800 rounded-xl text-sm shadow-inner focus:outline-none focus:ring-2 focus:ring-fuchsia-300">
+                        <button id="clear-search" class="hidden absolute right-3 top-3 text-gray-400 hover:text-gray-600">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="search-results" class="space-y-3">
+                    <div class="text-center py-12 text-gray-400">
+                        <i class="fa-solid fa-magnifying-glass-location text-4xl text-fuchsia-200 mb-3"></i>
+                        <p class="text-sm font-medium text-gray-600">Explora el directorio</p>
+                        <p class="text-xs mt-1">Escribe el nombre o servicio que buscas arriba</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VISTA 3: PUBLICAR COMERCIO ================= -->
+            <section id="view-register" class="page-view space-y-4">
+                <div class="bg-white p-5 rounded-2xl border border-fuchsia-100 shadow-xs">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-shop text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-gray-900 text-base">Registrar mi Comercio</h2>
+                            <p class="text-xs text-gray-500">Tu solicitud pasará por revisión administrativa antes de publicarse.</p>
+                        </div>
+                    </div>
+
+                    <form id="register-form" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Nombre del Comercio *</label>
+                            <input type="text" required id="reg-name" placeholder="Ej. Café Aroma & Pan" 
+                                class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-fuchsia-500 focus:bg-white">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Categoría *</label>
+                                <select id="reg-category" required class="w-full px-3 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-fuchsia-500 focus:bg-white"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">WhatsApp / Teléfono *</label>
+                                <input type="tel" required id="reg-phone" placeholder="Ej. +593991234567" 
+                                    class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-fuchsia-500 focus:bg-white">
+                            </div>
+                        </div>
+
+                        <!-- FOTO DEL LOGO DEL COMERCIO -->
+                        <div class="bg-fuchsia-50/60 p-3 rounded-xl border border-fuchsia-100 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-bold text-gray-700">
+                                    <i class="fa-solid fa-circle-user text-fuchsia-600 mr-1"></i> Foto del Logo del Comercio
+                                </label>
+                                <label for="reg-logo-file" class="cursor-pointer px-2.5 py-1 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs transition-colors">
+                                    <i class="fa-solid fa-upload"></i> Subir de galería
+                                </label>
+                                <input type="file" id="reg-logo-file" accept="image/*" class="hidden">
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <img id="preview-logo" src="https://placehold.co/150x150/d946ef/ffffff?text=LOGO" alt="Logo Preview" class="w-12 h-12 rounded-full object-cover border-2 border-fuchsia-400 shrink-0 bg-white">
+                                <input type="text" id="reg-logo" placeholder="Sube desde tu galería o pega URL (https://...)" 
+                                    class="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-fuchsia-500">
+                            </div>
+                            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1">
+                                <button type="button" onclick="setPresetImage('logo', 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=200&q=80')" class="text-[10px] bg-white border border-fuchsia-200 text-fuchsia-700 px-2 py-0.5 rounded-md shrink-0 hover:bg-fuchsia-100">Logo Café</button>
+                                <button type="button" onclick="setPresetImage('logo', 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=200&q=80')" class="text-[10px] bg-white border border-fuchsia-200 text-fuchsia-700 px-2 py-0.5 rounded-md shrink-0 hover:bg-fuchsia-100">Logo Salón</button>
+                                <button type="button" onclick="setPresetImage('logo', 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=200&q=80')" class="text-[10px] bg-white border border-fuchsia-200 text-fuchsia-700 px-2 py-0.5 rounded-md shrink-0 hover:bg-fuchsia-100">Logo Tech</button>
+                            </div>
+                        </div>
+
+                        <!-- FOTO DE FONDO / PORTADA DE LA FICHA -->
+                        <div class="bg-fuchsia-50/60 p-3 rounded-xl border border-fuchsia-100 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-bold text-gray-700">
+                                    <i class="fa-solid fa-image text-fuchsia-600 mr-1"></i> Foto de Fondo / Portada
+                                </label>
+                                <label for="reg-cover-file" class="cursor-pointer px-2.5 py-1 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs transition-colors">
+                                    <i class="fa-solid fa-upload"></i> Subir de galería
+                                </label>
+                                <input type="file" id="reg-cover-file" accept="image/*" class="hidden">
+                            </div>
+                            <div class="relative h-20 w-full rounded-xl overflow-hidden border border-fuchsia-200 bg-white">
+                                <img id="preview-cover" src="https://placehold.co/600x250/fae8ff/86198f?text=Portada+del+Local" alt="Cover Preview" class="w-full h-full object-cover">
+                            </div>
+                            <input type="text" id="reg-cover" placeholder="Sube desde tu galería o pega URL (https://...)" 
+                                class="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-fuchsia-500">
+                            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1">
+                                <button type="button" onclick="setPresetImage('cover', 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80')" class="text-[10px] bg-white border border-fuchsia-200 text-fuchsia-700 px-2 py-0.5 rounded-md shrink-0 hover:bg-fuchsia-100">Fondo Restaurante</button>
+                                <button type="button" onclick="setPresetImage('cover', 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=700&q=80')" class="text-[10px] bg-white border border-fuchsia-200 text-fuchsia-700 px-2 py-0.5 rounded-md shrink-0 hover:bg-fuchsia-100">Fondo Tienda</button>
+                                <button type="button" onclick="setPresetImage('cover', 'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=700&q=80')" class="text-[10px] bg-white border border-fuchsia-200 text-fuchsia-700 px-2 py-0.5 rounded-md shrink-0 hover:bg-fuchsia-100">Fondo Estética</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Dirección / Ubicación *</label>
+                            <input type="text" required id="reg-address" placeholder="Ej. Av. Principal #123, Centro" 
+                                class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-fuchsia-500 focus:bg-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Horario de Atención</label>
+                            <input type="text" id="reg-hours" placeholder="Ej. Lun - Sáb: 9:00 AM - 8:00 PM" 
+                                class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-fuchsia-500 focus:bg-white">
+                        </div>
+
+                        <!-- PÁGINA WEB Y REDES SOCIALES -->
+                        <div class="bg-fuchsia-50/60 p-3 rounded-xl border border-fuchsia-100 space-y-2.5">
+                            <label class="block text-xs font-bold text-gray-700">
+                                <i class="fa-solid fa-globe text-fuchsia-600 mr-1"></i> Página Web y Redes Sociales (Opcional)
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-link absolute left-3 top-2.5 text-gray-400 text-xs"></i>
+                                <input type="text" id="reg-website" placeholder="Sitio Web (opcional): www.tucomercio.com" 
+                                    class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-fuchsia-500">
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="relative">
+                                    <i class="fa-brands fa-instagram absolute left-2.5 top-2.5 text-pink-600 text-xs"></i>
+                                    <input type="text" id="reg-instagram" placeholder="@instagram" 
+                                        class="w-full pl-7 pr-2 py-2 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                                <div class="relative">
+                                    <i class="fa-brands fa-facebook absolute left-2.5 top-2.5 text-blue-600 text-xs"></i>
+                                    <input type="text" id="reg-facebook" placeholder="Facebook" 
+                                        class="w-full pl-7 pr-2 py-2 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                                <div class="relative">
+                                    <i class="fa-brands fa-tiktok absolute left-2.5 top-2.5 text-gray-800 text-xs"></i>
+                                    <input type="text" id="reg-tiktok" placeholder="@tiktok" 
+                                        class="w-full pl-7 pr-2 py-2 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Descripción de Productos / Servicios *</label>
+                            <textarea id="reg-description" required rows="3" placeholder="Cuéntale a tus clientes qué ofreces..." 
+                                class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-fuchsia-500 focus:bg-white"></textarea>
+                        </div>
+
+                        <!-- CÓDIGO DE INVITADO (Solo visible en Admin) -->
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">
+                                <i class="fa-solid fa-ticket text-fuchsia-600 mr-1"></i> Código de invitado (Opcional)
+                            </label>
+                            <input type="text" id="reg-invite-code" placeholder="Ej. INV-2026" 
+                                class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-fuchsia-500 focus:bg-white">
+                            <p class="text-[10px] text-gray-400 mt-1">Uso interno: solo será visible para el administrador.</p>
+                        </div>
+
+                        <button type="submit" id="submit-btn" class="w-full py-3.5 px-4 bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-700 hover:to-pink-700 text-white font-bold text-sm rounded-xl shadow-lg shadow-fuchsia-500/30 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Enviar Solicitud de Registro
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ================= VISTA 4: FAVORITOS ================= -->
+            <section id="view-favorites" class="page-view space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="font-bold text-gray-900 text-base">Mis Favoritos</h2>
+                        <p class="text-xs text-gray-500">Comercios guardados en tu dispositivo</p>
+                    </div>
+                    <span class="w-8 h-8 rounded-full bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center">
+                        <i class="fa-solid fa-heart"></i>
+                    </span>
+                </div>
+                <div id="favorites-list" class="space-y-3"></div>
+            </section>
+
+            <!-- ================= VISTA 5: CONTACTO, REDES, INSTALAR PWA Y LEGAL ================= -->
+            <section id="view-contact" class="page-view space-y-5">
+                
+                <!-- Cabecera de Contacto -->
+                <div class="bg-gradient-to-br from-fuchsia-700 via-fuchsia-600 to-pink-600 p-5 rounded-2xl text-white shadow-lg shadow-fuchsia-600/20">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-14 h-14 rounded-2xl bg-white p-1 shadow-md shrink-0 flex items-center justify-center overflow-hidden">
+                            <img src="49.png" alt="Daule Comercios" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <svg style="display:none;" viewBox="0 0 100 100" class="w-full h-full rounded-xl" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="0" y="0" width="50" height="50" fill="#82c341"/>
+                                <rect x="50" y="0" width="50" height="50" fill="#179c96"/>
+                                <rect x="0" y="50" width="50" height="50" fill="#e6007e"/>
+                                <rect x="50" y="50" width="50" height="50" fill="#f7a83b"/>
+                                <path d="M14 16 L20 13 Q25 16 30 13 L36 16 L39 24 L34 26 L33 22 L33 36 L17 36 L17 22 L16 26 L11 24 Z" fill="#fff"/>
+                                <circle cx="75" cy="26" r="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+                                <circle cx="75" cy="26" r="6" fill="none" stroke="#fff" stroke-width="1.5"/>
+                                <path d="M58 14 L58 23 M60 14 L60 23 M62 14 L62 23 M60 23 L60 37" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M89 14 C92 14 92 25 90 27 L90 37 L88 37 L88 14 Z" fill="#fff"/>
+                                <path d="M12 73 L25 61 L38 73 L35 73 L35 86 L28 86 L28 78 L22 78 L22 86 L15 86 L15 73 Z" fill="#fff"/>
+                                <path d="M61 73 L64 65 L86 65 L89 73 L91 74 L91 82 L88 82 L88 85 L84 85 L84 82 L66 82 L66 85 L62 85 L62 82 L59 82 L59 74 Z" fill="#fff"/>
+                                <path d="M66 67 L84 67 L86 72 L64 72 Z" fill="#f7a83b"/>
+                                <path d="M50 24 C37 24 28 33 28 45 C28 60 50 79 50 79 C50 79 72 60 72 45 C72 33 63 24 50 24 Z" fill="#e6007e" stroke="#fff" stroke-width="4"/>
+                                <circle cx="50" cy="44" r="8" fill="#fff"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="font-extrabold text-lg leading-tight">Daule Comercios</h2>
+                            <p class="text-xs text-fuchsia-100 mt-0.5">Atención al cliente, soporte y alianzas comerciales</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Instalar PWA en Android / Móvil -->
+                <div class="bg-white p-4 rounded-2xl border border-fuchsia-100 shadow-xs space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm text-gray-900">Instalar Aplicación Móvil</h3>
+                            <p class="text-[11px] text-gray-500">Descarga la app en tu Android o iPhone sin ocupar espacio.</p>
+                        </div>
+                    </div>
+                    <button onclick="window.triggerPwaInstall()" class="w-full py-3 px-4 bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-700 hover:to-pink-700 text-white font-bold text-xs rounded-xl shadow-md shadow-fuchsia-500/25 flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
+                        <i class="fa-brands fa-android text-base"></i> Instalar App en mi Teléfono
+                    </button>
+                </div>
+
+                <!-- Contacto Directo y Redes Sociales -->
+                <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs space-y-3">
+                    <h3 class="font-bold text-sm text-gray-900 flex items-center gap-2">
+                        <i class="fa-solid fa-share-nodes text-fuchsia-600"></i> Contáctanos y Síguenos
+                    </h3>
+                    
+                    <a href="https://wa.me/593991234567?text=Hola%20Daule%20Comercios,%20necesito%20informaci%C3%B3n." target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-2 transition-colors">
+                        <i class="fa-brands fa-whatsapp text-lg"></i> Escribir por WhatsApp Oficial
+                    </a>
+
+                    <div class="grid grid-cols-3 gap-2.5 pt-1">
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="py-2.5 px-2 bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 rounded-xl flex flex-col items-center justify-center gap-1 transition-colors">
+                            <i class="fa-brands fa-instagram text-lg"></i>
+                            <span class="text-[11px] font-bold">Instagram</span>
+                        </a>
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="py-2.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl flex flex-col items-center justify-center gap-1 transition-colors">
+                            <i class="fa-brands fa-facebook text-lg"></i>
+                            <span class="text-[11px] font-bold">Facebook</span>
+                        </a>
+                        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="py-2.5 px-2 bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-200 rounded-xl flex flex-col items-center justify-center gap-1 transition-colors">
+                            <i class="fa-brands fa-tiktok text-lg"></i>
+                            <span class="text-[11px] font-bold">TikTok</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Apartado: Acerca de -->
+                <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs space-y-2">
+                    <h3 class="font-bold text-sm text-gray-900 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-fuchsia-600"></i> Acerca de Daule Comercios
+                    </h3>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        <strong>Daule Comercios</strong> es la guía comercial digital diseñada para impulsar la economía local, conectando de forma rápida y directa a ciudadanos y visitantes con los mejores restaurantes, tiendas, servicios profesionales y emprendimientos del cantón Daule.
+                    </p>
+                </div>
+
+                <!-- Apartado: Declaración de Privacidad -->
+                <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs space-y-2">
+                    <h3 class="font-bold text-sm text-gray-900 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-fuchsia-600"></i> Declaración de Privacidad
+                    </h3>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Respetamos tu privacidad. Los comercios guardados en tu lista de favoritos se almacenan únicamente de forma local en tu dispositivo. Los datos comerciales enviados mediante el formulario de registro son revisados por nuestro equipo y publicados exclusivamente con fines informativos y de contacto comercial autorizado. No vendemos ni compartimos datos personales con terceros.
+                    </p>
+                </div>
+
+                <!-- Derechos Reservados -->
+                <div class="text-center pt-2 pb-4 space-y-1">
+                    <p class="text-xs font-bold text-gray-700">© 2026 Daule Comercios</p>
+                    <p class="text-[11px] text-gray-400">Todos los derechos reservados • Daule, Guayas, Ecuador.</p>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- BARRA DE NAVEGACIÓN INFERIOR CON BOTÓN CENTRAL DE BÚSQUEDA -->
+        <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40 bg-white/95 backdrop-blur-lg border-t border-fuchsia-100 px-3 pt-1.5 pb-2 bottom-nav-safe shadow-[0_-6px_24px_rgba(192,38,211,0.1)]">
+            <div class="grid grid-cols-5 items-end text-center relative">
+                
+                <!-- 1. Explorar -->
+                <button onclick="switchTab('home')" data-tab="home" class="nav-btn active flex flex-col items-center justify-center py-1.5 text-fuchsia-600 transition-colors">
+                    <i class="fa-solid fa-house text-lg mb-0.5"></i>
+                    <span class="text-[10px] font-bold">Explorar</span>
+                </button>
+                
+                <!-- 2. Destacados (URL personalizada) -->
+                <a href="destacados.html" id="nav-featured-link" class="flex flex-col items-center justify-center py-1.5 text-gray-400 hover:text-fuchsia-500 transition-colors">
+                    <i class="fa-solid fa-star text-lg mb-0.5"></i>
+                    <span class="text-[10px] font-medium">Destacados</span>
+                </a>
+
+                <!-- 3. BOTÓN CENTRAL PRINCIPAL: BÚSQUEDA -->
+                <div class="flex flex-col items-center justify-center -mt-6">
+                    <button onclick="switchTab('search')" data-tab="search" id="center-search-btn" class="nav-btn w-14 h-14 rounded-full bg-gradient-to-tr from-fuchsia-700 via-fuchsia-600 to-pink-500 text-white shadow-lg shadow-fuchsia-600/40 border-4 border-white flex items-center justify-center transition-transform active:scale-90">
+                        <i class="fa-solid fa-magnifying-glass text-xl"></i>
+                    </button>
+                    <span class="text-[10px] font-bold text-fuchsia-700 mt-0.5">Buscar</span>
+                </div>
+
+                <!-- 4. Favoritos -->
+                <button onclick="switchTab('favorites')" data-tab="favorites" class="nav-btn flex flex-col items-center justify-center py-1.5 text-gray-400 hover:text-fuchsia-500 transition-colors relative">
+                    <i class="fa-solid fa-heart text-lg mb-0.5"></i>
+                    <span class="text-[10px] font-medium">Favoritos</span>
+                    <span id="fav-badge" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-fuchsia-600"></span>
+                </button>
+
+                <!-- 5. Contacto -->
+                <button onclick="switchTab('contact')" data-tab="contact" class="nav-btn flex flex-col items-center justify-center py-1.5 text-gray-400 hover:text-fuchsia-500 transition-colors">
+                    <i class="fa-solid fa-headset text-lg mb-0.5"></i>
+                    <span class="text-[10px] font-medium">Contacto</span>
+                </button>
+
+            </div>
+        </nav>
+
+        <!-- MODAL DETALLE DEL COMERCIO (CON LOGO POR DELANTE DE LA IMAGEN DE FONDO) -->
+        <div id="business-modal" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs hidden flex items-end justify-center sm:items-center">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-y-auto max-h-[90vh] shadow-2xl animate-[fadeIn_0.2s_ease-out] relative">
+                
+                <!-- Imagen de Fondo / Portada -->
+                <div class="relative h-44 w-full bg-fuchsia-900 z-0">
+                    <img id="modal-cover-img" src="" alt="Portada" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30"></div>
+                    <button id="close-modal" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-black/50 text-white hover:bg-black/70 flex items-center justify-center backdrop-blur-xs z-20">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <span id="modal-category" class="absolute top-3.5 left-3.5 px-3 py-1 bg-fuchsia-600 text-white text-[10px] font-bold uppercase tracking-wider rounded-full shadow z-20"></span>
+                </div>
+
+                <!-- Contenido con Logo flotante por encima de la portada -->
+                <div class="px-5 pb-6 pt-3 relative z-30 bg-white rounded-t-3xl -mt-4">
+                    <div class="flex items-end gap-3.5 -mt-14 mb-4 relative z-40">
+                        <div class="w-24 h-24 rounded-2xl border-4 border-white shadow-xl overflow-hidden bg-white shrink-0 relative z-40">
+                            <img id="modal-logo-img" src="" alt="Logo" class="w-full h-full object-cover">
+                        </div>
+                        <div class="pb-1 min-w-0 flex-1 bg-white pt-4">
+                            <h3 id="modal-title" class="text-lg font-extrabold text-gray-900 leading-tight truncate"></h3>
+                            <p class="text-xs text-gray-500 mt-0.5 flex items-center gap-1 truncate">
+                                <i class="fa-solid fa-location-dot text-fuchsia-500"></i> <span id="modal-address"></span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-fuchsia-50/70 p-3 rounded-xl flex items-center gap-2.5 text-xs text-fuchsia-900 border border-fuchsia-100">
+                            <i class="fa-regular fa-clock text-fuchsia-600 text-base"></i>
+                            <div>
+                                <span class="font-bold block text-[11px] text-fuchsia-700">Horario de atención</span>
+                                <span id="modal-hours" class="font-medium"></span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Sobre el negocio</h4>
+                            <p id="modal-desc" class="text-sm text-gray-700 leading-relaxed"></p>
+                        </div>
+
+                        <!-- Enlaces Web y Redes Sociales -->
+                        <div id="modal-socials-container" class="hidden space-y-2 pt-1">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400">Web y Redes Sociales</h4>
+                            <div id="modal-socials-links" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <a id="modal-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="py-3 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20">
+                                <i class="fa-brands fa-whatsapp text-lg"></i> WhatsApp
+                            </a>
+                            <a id="modal-call" href="#" class="py-3 px-4 bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md shadow-fuchsia-600/20">
+                                <i class="fa-solid fa-phone"></i> Llamar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notificación -->
+        <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white text-xs px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 transition-all opacity-0 pointer-events-none">
+            <i class="fa-solid fa-circle-check text-fuchsia-400"></i>
+            <span id="toast-msg">Acción completada</span>
+        </div>
+
+    </div>
+
+    <!-- REGISTRO SERVICE WORKER, INSTALACIÓN PWA ANDROID/iOS Y FIREBASE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        let swRegistration = null;
+        let deferredPrompt = null;
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    swRegistration = await navigator.serviceWorker.register('./sw.js');
+                } catch (err) {
+                    console.warn('SW no registrado en vista previa:', err);
+                }
+            });
+        }
+
+        const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+        const isInStandaloneMode = ('standalone' in window.navigator && window.navigator.standalone) || window.matchMedia('(display-mode: standalone)').matches;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Guardamos el evento para poder dispararlo también desde el botón Instalar
+            deferredPrompt = e;
+
+            if (!isInStandaloneMode) {
+                document.getElementById('pwa-install-banner').classList.remove('hidden');
+                document.getElementById('btn-install-header').classList.remove('hidden');
+                document.getElementById('btn-install-header').classList.add('inline-flex');
+
+                // Intentar mostrar el aviso nativo del navegador inmediatamente al cargar
+                setTimeout(async () => {
+                    if (!deferredPrompt) return;
+                    try {
+                        await deferredPrompt.prompt();
+                        const { outcome } = await deferredPrompt.userChoice;
+                        if (outcome === 'accepted') {
+                            document.getElementById('pwa-install-banner').classList.add('hidden');
+                            document.getElementById('btn-install-header').classList.add('hidden');
+                        }
+                        deferredPrompt = null;
+                    } catch (err) {
+                        // Si el navegador exige interacción previa del usuario, disparar en el primer toque/clic
+                        const promptOnFirstInteraction = async () => {
+                            if (!deferredPrompt) return;
+                            try {
+                                await deferredPrompt.prompt();
+                                const { outcome } = await deferredPrompt.userChoice;
+                                if (outcome === 'accepted') {
+                                    document.getElementById('pwa-install-banner').classList.add('hidden');
+                                    document.getElementById('btn-install-header').classList.add('hidden');
+                                }
+                            } catch (_) {}
+                            deferredPrompt = null;
+                            window.removeEventListener('pointerdown', promptOnFirstInteraction);
+                        };
+                        window.addEventListener('pointerdown', promptOnFirstInteraction, { once: true });
+                    }
+                }, 800);
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            document.getElementById('pwa-install-banner').classList.add('hidden');
+            document.getElementById('btn-install-header').classList.add('hidden');
+            showToast('¡Daule Comercios instalada correctamente!');
+        });
+
+        if (isIos && !isInStandaloneMode) {
+            document.getElementById('pwa-install-banner').classList.remove('hidden');
+            document.getElementById('pwa-install-action-btn').classList.add('hidden');
+            document.getElementById('ios-install-guide').classList.remove('hidden');
+        }
+
+        window.triggerPwaInstall = async function() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    document.getElementById('pwa-install-banner').classList.add('hidden');
+                    document.getElementById('btn-install-header').classList.add('hidden');
+                    showToast('¡Instalando Daule Comercios!');
+                }
+                deferredPrompt = null;
+            } else if (isIos) {
+                document.getElementById('pwa-install-banner').classList.remove('hidden');
+                document.getElementById('ios-install-guide').classList.remove('hidden');
+            } else {
+                showToast('Usa el menú de tu navegador > "Instalar aplicación"');
+            }
+        };
+
+        function updateBellState() {
+            if (!('Notification' in window)) return;
+            const icon = document.getElementById('notif-bell-icon');
+            const dot = document.getElementById('notif-dot');
+            if (Notification.permission === 'granted') {
+                icon.className = 'fa-solid fa-bell text-sm text-fuchsia-600';
+                dot.classList.add('hidden');
+            } else if (Notification.permission === 'default') {
+                dot.classList.remove('hidden');
+            }
+        }
+
+        window.requestPushPermission = async function() {
+            if (!('Notification' in window)) {
+                showToast('Tu navegador soporta avisos dentro de la app.');
+                return;
+            }
+            const permission = await Notification.requestPermission();
+            updateBellState();
+            if (permission === 'granted') {
+                showToast('¡Notificaciones Push activadas!');
+                dispatchSystemNotification('Daule Comercios', 'Notificaciones activadas. Recibirás ofertas y avisos importantes.');
+            } else {
+                showToast('Permiso de notificaciones denegado.');
+            }
+        };
+
+        function dispatchSystemNotification(title, body, url = './index.html') {
+            document.getElementById('live-push-title').textContent = title;
+            document.getElementById('live-push-body').textContent = body;
+            document.getElementById('live-push-banner').classList.remove('hidden');
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                if (swRegistration && swRegistration.showNotification) {
+                    swRegistration.showNotification(title, {
+                        body,
+                        icon: './49.png',
+                        badge: './49.png',
+                        vibrate: [200, 100, 200],
+                        data: { url }
+                    });
+                } else {
+                    new Notification(title, { body, icon: './49.png' });
+                }
+            }
+        }
+
+        updateBellState();
+
+        const MI_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBVLuG-AOWzHkxlfH8ooHpEnjN7aNoZH-M",
+            authDomain: "daulecomercio-f118d.firebaseapp.com",
+            projectId: "daulecomercio-f118d",
+            storageBucket: "daulecomercio-f118d.firebasestorage.app",
+            messagingSenderId: "456172243017",
+            appId: "1:456172243017:web:8da7fba877daed7f5bd798",
+            measurementId: "G-RTL8BJKXKQ"
+        };
+
+        const firebaseConfig = typeof __firebase_config !== 'undefined' 
+            ? JSON.parse(__firebase_config) 
+            : MI_FIREBASE_CONFIG;
+
+        const isDemoKey = firebaseConfig.apiKey === "demo-api-key";
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'directorio-fuchsia-v2';
+
+        let app, auth, db;
+        let useLocalStorageFallback = isDemoKey;
+
+        if (!isDemoKey) {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+            } catch (e) {
+                useLocalStorageFallback = true;
+            }
+        }
+
+        let currentUser = null;
+        let allBusinesses = [];
+        let favorites = JSON.parse(localStorage.getItem('fuchsia_favorites') || '[]');
+        let selectedCategory = null;
+        let showAllBusinesses = false;
+        let lastSeenNotifId = localStorage.getItem('daule_last_push_id') || null;
+        let isInitialNotifSnapshot = true;
+
+        const DEFAULT_LOGO = "https://placehold.co/150x150/d946ef/ffffff?text=LOCAL";
+        const DEFAULT_COVER = "https://placehold.co/600x250/fae8ff/86198f?text=Comercio+Local";
+
+        const DEFAULT_CATEGORIES = [
+            { id: 'cat-1', name: 'Gastronomía', icon: 'fa-utensils' },
+            { id: 'cat-2', name: 'Servicios', icon: 'fa-briefcase' },
+            { id: 'cat-3', name: 'Moda & Estilo', icon: 'fa-bag-shopping' },
+            { id: 'cat-4', name: 'Salud & Bienestar', icon: 'fa-heart-pulse' },
+            { id: 'cat-5', name: 'Tecnología', icon: 'fa-laptop-code' },
+            { id: 'cat-6', name: 'Hogar', icon: 'fa-couch' }
+        ];
+
+        let CATEGORIES = [...DEFAULT_CATEGORIES];
+
+        const SEED_BUSINESSES = [
+            {
+                id: 'seed-1',
+                name: 'Café París & Bistro',
+                category: 'Gastronomía',
+                phone: '+593991112233',
+                address: 'Av. Principal 450 y Calle 10',
+                hours: 'Lun a Sáb 08:00 a 20:00',
+                description: 'Cafetería de especialidad, repostería artesanal francesa y desayunos gourmet en un ambiente acogedor.',
+                logoUrl: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=200&q=80',
+                coverUrl: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80',
+                website: 'https://cafeparisbistro.example.com',
+                instagram: '@cafeparisbistro',
+                facebook: 'CafeParisBistro',
+                tiktok: '@cafeparis',
+                status: 'approved',
+                createdAt: '2026-01-01T10:00:00.000Z'
+            },
+            {
+                id: 'seed-2',
+                name: 'BellaFuchsia Estética & Spa',
+                category: 'Salud & Bienestar',
+                phone: '+593982223344',
+                address: 'Plaza Comercial Sur, Local 14',
+                hours: 'Mar a Dom 10:00 a 19:00',
+                description: 'Tratamientos faciales, manicura semipermanente, masajes relajantes y estilismo profesional.',
+                logoUrl: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=200&q=80',
+                coverUrl: 'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=700&q=80',
+                website: 'https://bellafuchsia.example.com',
+                instagram: '@bellafuchsiaspa',
+                facebook: 'BellaFuchsiaSpa',
+                tiktok: '',
+                status: 'approved',
+                createdAt: '2026-01-02T10:00:00.000Z'
+            },
+            {
+                id: 'seed-3',
+                name: 'TechFix Soluciones Digitales',
+                category: 'Tecnología',
+                phone: '+593973334455',
+                address: 'Calle Bolívar 89, Piso 2',
+                hours: 'Lun a Vie 09:00 a 18:30',
+                description: 'Reparación express de smartphones, laptops, venta de accesorios originales y soporte técnico empresarial.',
+                logoUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=200&q=80',
+                coverUrl: 'https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=700&q=80',
+                website: 'https://techfix.example.com',
+                instagram: '@techfix_ec',
+                facebook: 'TechFixSoluciones',
+                tiktok: '@techfix_tips',
+                status: 'approved',
+                createdAt: '2026-01-03T10:00:00.000Z'
+            },
+            {
+                id: 'seed-4',
+                name: 'Boutique Rosa & Glamour',
+                category: 'Moda & Estilo',
+                phone: '+593964445566',
+                address: 'Paseo de las Flores, Local 22',
+                hours: 'Lun a Sáb 10:00 a 20:30',
+                description: 'Ropa exclusiva para dama, accesorios de tendencia y asesoría personalizada de imagen.',
+                logoUrl: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=200&q=80',
+                coverUrl: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=700&q=80',
+                website: '',
+                instagram: '@rosaglamour',
+                facebook: 'BoutiqueRosaGlamour',
+                tiktok: '@rosaglamour',
+                status: 'approved',
+                createdAt: '2026-01-04T10:00:00.000Z'
+            },
+            {
+                id: 'seed-5',
+                name: 'Hogar & Diseño Confort',
+                category: 'Hogar',
+                phone: '+593955556677',
+                address: 'Av. Las Américas Km 2',
+                hours: 'Lun a Sáb 09:30 a 19:00',
+                description: 'Muebles modernos, decoración minimalista, iluminación LED y artículos para renovar cada rincón de tu hogar.',
+                logoUrl: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=200&q=80',
+                coverUrl: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=80',
+                website: 'https://hogardiseno.example.com',
+                instagram: '@hogarconfort',
+                facebook: 'HogarDisenoConfort',
+                tiktok: '',
+                status: 'approved',
+                createdAt: '2026-01-05T10:00:00.000Z'
+            }
+        ];
+
+        function checkLocalPushNotifications() {
+            const raw = localStorage.getItem('daule_push_notifications');
+            if (!raw) return;
+            const list = JSON.parse(raw);
+            if (list.length === 0) return;
+            const latest = list[0];
+            if (latest.id !== lastSeenNotifId) {
+                lastSeenNotifId = latest.id;
+                localStorage.setItem('daule_last_push_id', latest.id);
+                dispatchSystemNotification(latest.title, latest.body, latest.url);
+            }
+        }
+
+        function loadLocalBusinesses() {
+            const stored = localStorage.getItem('fuchsia_businesses_db');
+            if (stored) {
+                allBusinesses = JSON.parse(stored);
+            } else {
+                allBusinesses = [...SEED_BUSINESSES];
+                localStorage.setItem('fuchsia_businesses_db', JSON.stringify(allBusinesses));
+            }
+            const storedCats = localStorage.getItem('fuchsia_categories_db');
+            if (storedCats) {
+                CATEGORIES = JSON.parse(storedCats);
+            } else {
+                CATEGORIES = [...DEFAULT_CATEGORIES];
+                localStorage.setItem('fuchsia_categories_db', JSON.stringify(CATEGORIES));
+            }
+            document.getElementById('db-status-text').textContent = 'Modo Local';
+            renderCategories();
+            refreshAllViews();
+            checkLocalPushNotifications();
+        }
+
+        function saveLocalBusinesses() {
+            localStorage.setItem('fuchsia_businesses_db', JSON.stringify(allBusinesses));
+            refreshAllViews();
+        }
+
+        async function initAuthAndData() {
+            if (useLocalStorageFallback) {
+                loadLocalBusinesses();
+                window.addEventListener('storage', (e) => {
+                    if (e.key === 'fuchsia_businesses_db' || e.key === 'fuchsia_categories_db') loadLocalBusinesses();
+                    if (e.key === 'daule_push_notifications') checkLocalPushNotifications();
+                });
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) loadLocalBusinesses();
+                });
+                return;
+            }
+
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                useLocalStorageFallback = true;
+                loadLocalBusinesses();
+                return;
+            }
+
+            onAuthStateChanged(auth, (user) => {
+                currentUser = user;
+                if (user) {
+                    subscribeToBusinesses();
+                    subscribeToPushNotifications();
+                    subscribeToCategories();
+                }
+            });
+        }
+
+        function subscribeToCategories() {
+            const catsRef = collection(db, 'artifacts', appId, 'public', 'data', 'categories');
+            onSnapshot(catsRef, (snapshot) => {
+                if (!snapshot.empty) {
+                    const list = [];
+                    snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                    CATEGORIES = list;
+                    renderCategories();
+                }
+            });
+        }
+
+        function subscribeToPushNotifications() {
+            const notifRef = collection(db, 'artifacts', appId, 'public', 'data', 'notifications');
+            onSnapshot(notifRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach(d => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+                if (items.length > 0) {
+                    const latest = items[0];
+                    if (isInitialNotifSnapshot) {
+                        isInitialNotifSnapshot = false;
+                        if (latest.id !== lastSeenNotifId) {
+                            lastSeenNotifId = latest.id;
+                            localStorage.setItem('daule_last_push_id', latest.id);
+                        }
+                    } else if (latest.id !== lastSeenNotifId) {
+                        lastSeenNotifId = latest.id;
+                        localStorage.setItem('daule_last_push_id', latest.id);
+                        dispatchSystemNotification(latest.title, latest.body, latest.url);
+                    }
+                } else {
+                    isInitialNotifSnapshot = false;
+                }
+            });
+        }
+
+        function subscribeToBusinesses() {
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'businesses');
+            onSnapshot(colRef, async (snapshot) => {
+                if (snapshot.empty) {
+                    for (const item of SEED_BUSINESSES) {
+                        const { id, ...cleanItem } = item;
+                        await addDoc(colRef, cleanItem);
+                    }
+                    return;
+                }
+
+                const list = [];
+                snapshot.forEach((docSnap) => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                allBusinesses = list;
+                document.getElementById('db-status-text').textContent = 'Cloud Activo';
+                refreshAllViews();
+            }, () => {
+                useLocalStorageFallback = true;
+                loadLocalBusinesses();
+            });
+        }
+
+        function refreshAllViews() {
+            renderHomeBusinesses();
+            renderFavorites();
+            const searchInput = document.getElementById('search-input');
+            if (searchInput && searchInput.value.trim()) {
+                performSearch(searchInput.value.trim());
+            }
+        }
+
+        function renderCategories() {
+            const pillsContainer = document.getElementById('category-pills');
+            const regSelect = document.getElementById('reg-category');
+
+            if (pillsContainer) {
+                pillsContainer.innerHTML = CATEGORIES.map(cat => {
+                    const isSelected = selectedCategory === cat.name;
+                    return `
+                        <button type="button" onclick="window.filterByCategory('${cat.name}')" 
+                            class="shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                                isSelected 
+                                ? 'bg-fuchsia-600 text-white border-fuchsia-600 shadow-md shadow-fuchsia-500/25' 
+                                : 'bg-white text-gray-700 border-gray-200 hover:border-fuchsia-300'
+                            }">
+                            <i class="fa-solid ${cat.icon || 'fa-store'} ${isSelected ? 'text-white' : 'text-fuchsia-600'}"></i>
+                            <span>${cat.name}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            if (regSelect) {
+                const prev = regSelect.value;
+                regSelect.innerHTML = CATEGORIES.map(c => `<option value="${c.name}">${c.name}</option>`).join('') + `<option value="Otros">Otros</option>`;
+                if (prev) regSelect.value = prev;
+            }
+        }
+
+        window.filterByCategory = function(categoryName) {
+            selectedCategory = selectedCategory === categoryName ? null : categoryName;
+            const clearBtn = document.getElementById('clear-filter-btn');
+            if (clearBtn) {
+                if (selectedCategory) clearBtn.classList.remove('hidden');
+                else clearBtn.classList.add('hidden');
+            }
+            renderCategories();
+            renderHomeBusinesses();
+        };
+
+        function createBusinessCardHTML(b) {
+            const isFav = favorites.includes(b.id);
+            const cover = b.coverUrl || DEFAULT_COVER;
+            const logo = b.logoUrl || DEFAULT_LOGO;
+            const cleanPhone = (b.phone || '').replace(/\D/g, '');
+            const waText = encodeURIComponent(`Hola ${b.name}, encontré tu comercio en Daule Comercios.`);
+
+            return `
+                <article class="bg-white rounded-2xl border border-fuchsia-100/80 shadow-xs hover:shadow-md transition-all overflow-hidden">
+                    <div class="relative h-28 w-full bg-fuchsia-100 cursor-pointer" onclick="window.openBusinessDetail('${b.id}')">
+                        <img src="${cover}" alt="${b.name}" class="w-full h-full object-cover" onerror="this.src='${DEFAULT_COVER}'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20"></div>
+                        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-fuchsia-600/95 text-white text-[10px] font-bold uppercase tracking-wider shadow">
+                            ${b.category}
+                        </span>
+                        <button type="button" onclick="event.stopPropagation(); window.toggleFavorite('${b.id}')" aria-label="Guardar favorito"
+                            class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center shadow transition-transform active:scale-90 ${isFav ? 'text-rose-500' : 'text-gray-400 hover:text-rose-500'}">
+                            <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart text-sm"></i>
+                        </button>
+                    </div>
+
+                    <div class="px-4 pb-4 pt-2 relative">
+                        <div class="flex items-end gap-3 -mt-9 mb-2.5 relative z-10 cursor-pointer" onclick="window.openBusinessDetail('${b.id}')">
+                            <img src="${logo}" alt="Logo ${b.name}" class="w-16 h-16 rounded-2xl object-cover border-3 border-white shadow-md bg-white shrink-0" onerror="this.src='${DEFAULT_LOGO}'">
+                            <div class="min-w-0 flex-1 pt-6">
+                                <h4 class="font-extrabold text-gray-900 text-sm leading-tight truncate flex items-center gap-1">
+                                    <span class="truncate">${b.name}</span>
+                                    <i class="fa-solid fa-circle-check text-fuchsia-600 text-xs shrink-0" title="Verificado"></i>
+                                </h4>
+                                <p class="text-[11px] text-gray-500 truncate mt-0.5">
+                                    <i class="fa-solid fa-location-dot text-fuchsia-500 mr-1"></i>${b.address}
+                                </p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-gray-600 line-clamp-2 leading-relaxed mb-3">${b.description}</p>
+
+                        <div class="flex items-center gap-2 pt-2 border-t border-gray-100">
+                            <a href="https://wa.me/${cleanPhone}?text=${waText}" target="_blank" rel="noopener noreferrer" 
+                               class="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-colors">
+                                <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+                            </a>
+                            <button type="button" onclick="window.openBusinessDetail('${b.id}')" 
+                                class="py-2 px-3.5 rounded-xl bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 font-bold text-xs border border-fuchsia-200 transition-colors">
+                                Ver Ficha
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderHomeBusinesses() {
+            const container = document.getElementById('businesses-list');
+            const countBadge = document.getElementById('business-count');
+            const showMoreBox = document.getElementById('show-more-container');
+            const toggleBtn = document.getElementById('btn-toggle-businesses');
+            if (!container) return;
+
+            let approved = allBusinesses.filter(b => b.status === 'approved' || !b.status);
+            approved.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+            if (selectedCategory) {
+                approved = approved.filter(b => b.category === selectedCategory);
+            }
+
+            if (countBadge) countBadge.textContent = `${approved.length} activos`;
+
+            if (approved.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-8 rounded-2xl border border-gray-100 text-center text-gray-400">
+                        <i class="fa-solid fa-store-slash text-3xl text-fuchsia-200 mb-2"></i>
+                        <p class="text-xs font-semibold text-gray-600">No hay comercios en esta categoría aún</p>
+                    </div>
+                `;
+                if (showMoreBox) showMoreBox.classList.add('hidden');
+                return;
+            }
+
+            const visibleList = showAllBusinesses ? approved : approved.slice(0, 4);
+            container.innerHTML = visibleList.map(createBusinessCardHTML).join('');
+
+            if (showMoreBox && toggleBtn) {
+                if (approved.length > 4) {
+                    showMoreBox.classList.remove('hidden');
+                    toggleBtn.innerHTML = showAllBusinesses
+                        ? `<span>Mostrar menos</span> <i class="fa-solid fa-chevron-up text-[10px]"></i>`
+                        : `<span>Mostrar más (${approved.length - 4} restantes)</span> <i class="fa-solid fa-chevron-down text-[10px]"></i>`;
+                } else {
+                    showMoreBox.classList.add('hidden');
+                }
+            }
+        }
+
+        window.toggleShowAllBusinesses = function() {
+            showAllBusinesses = !showAllBusinesses;
+            renderHomeBusinesses();
+        };
+
+        window.toggleFavorite = function(id) {
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(f => f !== id);
+                showToast('Eliminado de favoritos');
+            } else {
+                favorites.push(id);
+                showToast('Guardado en favoritos');
+            }
+            localStorage.setItem('fuchsia_favorites', JSON.stringify(favorites));
+            updateFavBadge();
+            renderHomeBusinesses();
+            renderFavorites();
+        };
+
+        function updateFavBadge() {
+            const badge = document.getElementById('fav-badge');
+            if (!badge) return;
+            if (favorites.length > 0) badge.classList.remove('hidden');
+            else badge.classList.add('hidden');
+        }
+
+        function renderFavorites() {
+            const container = document.getElementById('favorites-list');
+            if (!container) return;
+            const favItems = allBusinesses.filter(b => favorites.includes(b.id) && (b.status === 'approved' || !b.status));
+            if (favItems.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-10 rounded-2xl border border-gray-100 text-center text-gray-400">
+                        <i class="fa-regular fa-heart text-4xl text-fuchsia-200 mb-3"></i>
+                        <p class="text-sm font-bold text-gray-600">Sin favoritos guardados</p>
+                        <p class="text-xs mt-1">Toca el corazón en cualquier comercio para guardarlo aquí</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = favItems.map(createBusinessCardHTML).join('');
+        }
+
+        function performSearch(query) {
+            const resultsContainer = document.getElementById('search-results');
+            if (!resultsContainer) return;
+            const q = query.toLowerCase();
+            const matches = allBusinesses.filter(b => 
+                (b.status === 'approved' || !b.status) && (
+                    (b.name || '').toLowerCase().includes(q) ||
+                    (b.category || '').toLowerCase().includes(q) ||
+                    (b.description || '').toLowerCase().includes(q) ||
+                    (b.address || '').toLowerCase().includes(q)
+                )
+            );
+
+            if (matches.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="text-center py-10 text-gray-400">
+                        <i class="fa-solid fa-face-frown-open text-3xl text-fuchsia-200 mb-2"></i>
+                        <p class="text-sm font-semibold text-gray-600">Sin resultados para "${query}"</p>
+                    </div>
+                `;
+                return;
+            }
+            resultsContainer.innerHTML = matches.map(createBusinessCardHTML).join('');
+        }
+
+        const searchInputEl = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search');
+        if (searchInputEl) {
+            searchInputEl.addEventListener('input', (e) => {
+                const val = e.target.value.trim();
+                if (clearSearchBtn) clearSearchBtn.classList.toggle('hidden', !val);
+                if (val) performSearch(val);
+            });
+        }
+        if (clearSearchBtn) {
+            clearSearchBtn.addEventListener('click', () => {
+                searchInputEl.value = '';
+                clearSearchBtn.classList.add('hidden');
+                searchInputEl.focus();
+            });
+        }
+
+        window.openBusinessDetail = function(id) {
+            const b = allBusinesses.find(item => item.id === id) || SEED_BUSINESSES.find(item => item.id === id);
+            if (!b) return;
+
+            document.getElementById('modal-cover-img').src = b.coverUrl || DEFAULT_COVER;
+            document.getElementById('modal-logo-img').src = b.logoUrl || DEFAULT_LOGO;
+            document.getElementById('modal-category').textContent = b.category || 'Comercio';
+            document.getElementById('modal-title').textContent = b.name || '';
+            document.getElementById('modal-address').textContent = b.address || '';
+            document.getElementById('modal-hours').textContent = b.hours || 'Consultar horario';
+            document.getElementById('modal-desc').textContent = b.description || '';
+
+            const cleanPhone = (b.phone || '').replace(/\D/g, '');
+            const waText = encodeURIComponent(`Hola ${b.name}, te contacto desde Daule Comercios.`);
+            document.getElementById('modal-whatsapp').href = `https://wa.me/${cleanPhone}?text=${waText}`;
+            document.getElementById('modal-call').href = `tel:${b.phone || ''}`;
+
+            const socialsBox = document.getElementById('modal-socials-container');
+            const socialsLinks = document.getElementById('modal-socials-links');
+            const links = [];
+
+            if (b.website) {
+                const url = b.website.startsWith('http') ? b.website : `https://${b.website}`;
+                links.push(`<a href="${url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-fuchsia-100 text-gray-800 text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-globe text-fuchsia-600"></i> Web</a>`);
+            }
+            if (b.instagram) {
+                const handle = b.instagram.replace('@', '');
+                links.push(`<a href="https://instagram.com/${handle}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 text-xs font-bold flex items-center gap-1.5"><i class="fa-brands fa-instagram"></i> Instagram</a>`);
+            }
+            if (b.facebook) {
+                links.push(`<a href="https://facebook.com/${b.facebook}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold flex items-center gap-1.5"><i class="fa-brands fa-facebook"></i> Facebook</a>`);
+            }
+            if (b.tiktok) {
+                const handle = b.tiktok.startsWith('@') ? b.tiktok : `@${b.tiktok}`;
+                links.push(`<a href="https://tiktok.com/${handle}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-bold flex items-center gap-1.5"><i class="fa-brands fa-tiktok"></i> TikTok</a>`);
+            }
+
+            if (links.length > 0) {
+                socialsLinks.innerHTML = links.join('');
+                socialsBox.classList.remove('hidden');
+            } else {
+                socialsBox.classList.add('hidden');
+            }
+
+            document.getElementById('business-modal').classList.remove('hidden');
+        };
+
+        document.getElementById('close-modal').addEventListener('click', () => {
+            document.getElementById('business-modal').classList.add('hidden');
+        });
+        document.getElementById('business-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'business-modal') {
+                document.getElementById('business-modal').classList.add('hidden');
+            }
+        });
+
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById(`view-${tabName}`);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.id === 'center-search-btn') return;
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.remove('text-gray-400');
+                    btn.classList.add('text-fuchsia-600');
+                } else {
+                    btn.classList.add('text-gray-400');
+                    btn.classList.remove('text-fuchsia-600');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        function handleInitialHashNavigation() {
+            const hash = window.location.hash.replace('#', '');
+            if (hash === 'buscar') window.switchTab('search');
+            else if (hash === 'publicar') window.switchTab('register');
+            else if (hash === 'contacto') window.switchTab('contact');
+            else if (hash === 'favoritos') window.switchTab('favorites');
+        }
+
+        window.setPresetImage = function(type, url) {
+            if (type === 'logo') {
+                document.getElementById('reg-logo').value = url;
+                document.getElementById('preview-logo').src = url;
+            } else {
+                document.getElementById('reg-cover').value = url;
+                document.getElementById('preview-cover').src = url;
+            }
+        };
+
+        document.getElementById('reg-logo').addEventListener('input', (e) => {
+            document.getElementById('preview-logo').src = e.target.value.trim() || DEFAULT_LOGO;
+        });
+        document.getElementById('reg-cover').addEventListener('input', (e) => {
+            document.getElementById('preview-cover').src = e.target.value.trim() || DEFAULT_COVER;
+        });
+
+        // Optimiza y convierte imagen seleccionada de galería/dispositivo a DataURL para guardar en BD
+        function processImageFileToDataURL(file, maxWidth, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    reject(new Error('Archivo no válido'));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const outputType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+                        resolve(canvas.toDataURL(outputType, quality));
+                    };
+                    img.onerror = () => reject(new Error('Error al leer imagen'));
+                    img.src = event.target.result;
+                };
+                reader.onerror = () => reject(new Error('Error al cargar archivo'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById('reg-logo-file').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                showToast('Procesando logo...');
+                const dataUrl = await processImageFileToDataURL(file, 320, 0.85);
+                document.getElementById('reg-logo').value = dataUrl;
+                document.getElementById('preview-logo').src = dataUrl;
+                showToast('Logo cargado desde tu dispositivo');
+            } catch (err) {
+                showToast('No se pudo procesar la imagen del logo.');
+            }
+        });
+
+        document.getElementById('reg-cover-file').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                showToast('Procesando portada...');
+                const dataUrl = await processImageFileToDataURL(file, 900, 0.80);
+                document.getElementById('reg-cover').value = dataUrl;
+                document.getElementById('preview-cover').src = dataUrl;
+                showToast('Portada cargada desde tu dispositivo');
+            } catch (err) {
+                showToast('No se pudo procesar la imagen de portada.');
+            }
+        });
+
+        // Sustituye automáticamente el primer dígito del teléfono por 593 (ej. 0991234567 -> +593991234567)
+        function formatPhoneWith593(rawPhone) {
+            const digits = (rawPhone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('593')) {
+                return '+' + digits;
+            }
+            return '+593' + digits.slice(1);
+        }
+
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Enviando...`;
+
+            const formattedPhone = formatPhoneWith593(document.getElementById('reg-phone').value.trim());
+
+            const newBiz = {
+                name: document.getElementById('reg-name').value.trim(),
+                category: document.getElementById('reg-category').value,
+                phone: formattedPhone,
+                logoUrl: document.getElementById('reg-logo').value.trim() || DEFAULT_LOGO,
+                coverUrl: document.getElementById('reg-cover').value.trim() || DEFAULT_COVER,
+                address: document.getElementById('reg-address').value.trim(),
+                hours: document.getElementById('reg-hours').value.trim() || 'Consultar horario',
+                website: document.getElementById('reg-website').value.trim(),
+                instagram: document.getElementById('reg-instagram').value.trim(),
+                facebook: document.getElementById('reg-facebook').value.trim(),
+                tiktok: document.getElementById('reg-tiktok').value.trim(),
+                description: document.getElementById('reg-description').value.trim(),
+                inviteCode: document.getElementById('reg-invite-code').value.trim(),
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+
+            try {
+                if (useLocalStorageFallback) {
+                    newBiz.id = 'biz-' + Date.now();
+                    allBusinesses.unshift(newBiz);
+                    saveLocalBusinesses();
+                } else {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'businesses'), newBiz);
+                }
+                e.target.reset();
+                document.getElementById('preview-logo').src = DEFAULT_LOGO;
+                document.getElementById('preview-cover').src = DEFAULT_COVER;
+                showToast('¡Solicitud enviada! Pendiente de aprobación.');
+                window.switchTab('home');
+            } catch (err) {
+                showToast('Error al registrar el comercio.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Enviar Solicitud de Registro`;
+            }
+        });
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2600);
+        }
+
+        renderCategories();
+        updateFavBadge();
+        initAuthAndData();
+        handleInitialHashNavigation();
+    </script>
+</body>
+</html>
